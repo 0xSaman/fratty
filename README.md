@@ -1,4 +1,4 @@
-# Project ÍSLAND — Lucas Fratti
+# Project ICELAND — Lucas Fratti
 
 Sponsorship site for Lucas Fratti's 2027 solo sea-kayak circumnavigation of Iceland.
 Static site (no build step) — deployed on Vercel.

@@ -1,5 +1,5 @@
 /* =========================================================
-   Project ÍSLAND — site script
+   Project ICELAND — site script
    ---------------------------------------------------------
    CONFIG: put the real sponsorship email here. If left empty,
    the email line is hidden and CTAs point to Instagram DM.
@@ -22,7 +22,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
   if (CONTACT_EMAIL) {
     const l = $('#emailLink');
     l.textContent = CONTACT_EMAIL;
-    l.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Project ÍSLAND — Sponsorship')}`;
+    l.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Project ICELAND — Sponsorship')}`;
     $('#emailLine').hidden = false;
   }
 })();
@@ -43,7 +43,7 @@ if (matchMedia('(hover:hover)').matches && motion) {
 }
 
 /* =========================================================
-   HERO — zoom through the word ÍSLAND
+   HERO — zoom through the word ICELAND
    ========================================================= */
 const hero = { s: 1, ox: 0, oy: 0 };
 function layoutHero() {
@@ -147,7 +147,7 @@ function setRoute(p) {
     hull.removeAttribute('textLength');
     try { if (hull.getComputedTextLength() > 300) { hull.setAttribute('textLength', 300); hull.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (e) {}
     if (CONTACT_EMAIL) {
-      cta.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Project ÍSLAND × ${raw || 'Sponsorship'}`)}`;
+      cta.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Project ICELAND × ${raw || 'Sponsorship'}`)}`;
     } else { cta.href = IG_DM; cta.target = '_blank'; cta.rel = 'noopener'; }
   }
   input.addEventListener('input', update);
@@ -165,19 +165,59 @@ function setRoute(p) {
 })();
 
 /* =========================================================
-   FILMS — inline Instagram embeds
+   FILMS — self-hosted player + playlist
    ========================================================= */
-$$('.vid').forEach(v => {
-  const play = () => {
-    if (v.querySelector('iframe')) return;
-    const f = document.createElement('iframe');
-    f.src = `https://www.instagram.com/reel/${v.dataset.reel}/embed/`;
-    f.allow = 'autoplay; encrypted-media; fullscreen'; f.loading = 'lazy'; f.title = 'Instagram reel';
-    v.appendChild(f);
+(function films() {
+  const v = $('#filmVideo'), player = v.closest('.player'), big = $('#bigPlay');
+  const play = () => { v.play().catch(() => {}); };
+  big.addEventListener('click', play);
+  v.addEventListener('play', () => player.classList.add('playing'));
+  v.addEventListener('pause', () => player.classList.remove('playing'));
+  v.addEventListener('ended', () => {
+    player.classList.remove('playing');
+    const list = $$('.film'), i = list.findIndex(f => f.classList.contains('on'));
+    if (i < list.length - 1) select(list[i + 1], true);
+  });
+  function select(btn, autoplay) {
+    $$('.film').forEach(f => f.classList.toggle('on', f === btn));
+    v.pause(); v.src = btn.dataset.src; v.poster = btn.dataset.poster;
+    $('#nowTitle').textContent = btn.dataset.title; $('#nowTag').textContent = btn.dataset.tag;
+    if (autoplay) play();
+  }
+  $$('.film').forEach(btn => btn.addEventListener('click', () => {
+    select(btn, true);
+    if (innerWidth < 820) player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  // pause when scrolled away
+  new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !v.paused) v.pause(); }), { threshold: .2 }).observe(player);
+})();
+
+/* =========================================================
+   GALLERY — lightbox
+   ========================================================= */
+(function gallery() {
+  const items = $$('.gal-item'), lb = $('#lightbox'), img = $('#lbImg'), cap = $('#lbCap');
+  let cur = 0, lastFocus = null;
+  const show = i => {
+    cur = (i + items.length) % items.length;
+    const src = items[cur].querySelector('img');
+    img.src = src.src; img.alt = src.alt; cap.textContent = items[cur].querySelector('figcaption').textContent;
   };
-  v.addEventListener('click', play);
-  v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
-});
+  const open = i => { lastFocus = document.activeElement; show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; $('.lb-close').focus(); };
+  const close = () => { lb.hidden = true; document.body.style.overflow = ''; lastFocus && lastFocus.focus(); };
+  items.forEach((it, i) => { it.tabIndex = 0; it.setAttribute('role', 'button');
+    it.addEventListener('click', () => open(i));
+    it.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } }); });
+  $('.lb-close').addEventListener('click', close);
+  $('.lb-prev').addEventListener('click', () => show(cur - 1));
+  $('.lb-next').addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  addEventListener('keydown', e => { if (lb.hidden) return;
+    if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  let x0 = null;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+})();
 
 /* ---------- quote words ---------- */
 (function splitQuote() {
@@ -259,18 +299,8 @@ function start() {
   gsap.to('#bandBg', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.band', scrub: true } });
   gsap.to('#bandQuote .w', { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.band', start: 'top 60%', end: 'center 40%', scrub: true } });
 
-  /* horizontal gallery (desktop) */
-  ScrollTrigger.matchMedia({
-    '(min-width: 761px)': () => {
-      const track = $('#hTrack');
-      const dist = () => track.scrollWidth - innerWidth + 60;
-      gsap.to(track, {
-        x: () => -dist(), ease: 'none',
-        scrollTrigger: { trigger: '#gallery', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .6, invalidateOnRefresh: true,
-          onUpdate: st => { $('#hProg').style.width = (st.progress * 100) + '%'; } }
-      });
-    }
-  });
+  /* gallery stagger */
+  gsap.from('.gal-item', { y: 60, opacity: 0, duration: .9, stagger: .05, ease: 'power3.out', scrollTrigger: { trigger: '.gal-grid', start: 'top 85%' } });
 
   /* roadmap bar */
   gsap.to('#tlBar', { width: '100%', ease: 'none', scrollTrigger: { trigger: '#tl', start: 'top 80%', end: 'bottom 50%', scrub: true } });
