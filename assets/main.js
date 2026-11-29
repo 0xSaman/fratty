@@ -77,14 +77,14 @@ function applyHero() {
    ROUTE MAP
    ========================================================= */
 const STAGES = [
-  { k: 'reykjavik', label: 'Reykjavík', dx: -16, dy: -10, a: 'end', name: 'Reykjavík', text: 'Launch from the capital. From here on, the coast is the only road.' },
-  { k: 'vik', label: 'Vík', dx: 0, dy: 34, a: 'middle', name: 'South coast', text: 'Black-sand beaches, open Atlantic swell and long stretches with few safe landings.' },
-  { k: 'hofn', label: 'Höfn', dx: 16, dy: 26, a: 'start', name: 'Under the ice cap', text: 'Paddling beneath Vatnajökull — Europe’s largest glacier by volume.' },
-  { k: 'eastfjords', label: 'East Fjords', dx: -14, dy: 34, a: 'end', name: 'East Fjords', text: 'Deep fjords and katabatic winds that pour off the highlands without warning.' },
-  { k: 'langanes', label: 'Langanes', dx: 18, dy: 4, a: 'start', name: 'Langanes', text: 'The north-east cape: exposed, remote and cold. A crossing to respect.' },
-  { k: 'arctic', label: 'North coast', dx: -14, dy: 34, a: 'end', name: 'North coast', text: 'A few kilometres below the Arctic Circle — the northernmost stretch of the journey.' },
+  { k: 'reykjavik', label: 'Reykjavík', dx: -16, dy: -10, a: 'end', name: 'Reykjavík', text: 'Launch from the capital, heading north. From here on, the coast is the only road.' },
+  { k: 'westfjords', label: 'Westfjords', dx: -16, dy: 4, a: 'end', name: 'Westfjords', text: 'Some of the most remote coastline in Europe — deep fjords, strong tides and steep walls.' },
   { k: 'hornstrandir', label: 'Hornstrandir', dx: 14, dy: -14, a: 'start', name: 'Hornstrandir', text: 'Uninhabited cliffs, Arctic foxes and open water all the way to Greenland.' },
-  { k: 'westfjords', label: 'Westfjords', dx: -16, dy: 4, a: 'end', name: 'Westfjords', text: 'Some of the most remote coastline in Europe. Then the long run home.' },
+  { k: 'arctic', label: 'North coast', dx: -14, dy: 34, a: 'end', name: 'North coast', text: 'A few kilometres below the Arctic Circle — the northernmost stretch of the journey.' },
+  { k: 'langanes', label: 'Langanes', dx: 18, dy: 4, a: 'start', name: 'Langanes', text: 'The north-east cape: exposed, remote and cold. A crossing to respect.' },
+  { k: 'eastfjords', label: 'East Fjords', dx: -14, dy: 34, a: 'end', name: 'East Fjords', text: 'Deep fjords and katabatic winds that pour off the highlands without warning.' },
+  { k: 'hofn', label: 'Höfn', dx: 16, dy: 26, a: 'start', name: 'Under the ice cap', text: 'Paddling beneath Vatnajökull — Europe’s largest glacier by volume.' },
+  { k: 'vik', label: 'Vík', dx: 0, dy: 34, a: 'middle', name: 'South coast', text: 'Black-sand beaches, open Atlantic swell and few safe landings — the long run home to Reykjavík.' },
 ];
 const FINISH = { name: 'Full circle', text: '~2,000 km. One paddler. Back where it started — with the story of a lifetime.' };
 const WP = { reykjavik: [267.3, 523], vik: [501.7, 654.8], hofn: [804.6, 504.7], eastfjords: [924.2, 355.7], langanes: [852.5, 113.7], arctic: [740.8, 67.9], hornstrandir: [230.6, 83.9], westfjords: [174.8, 192.4] };
